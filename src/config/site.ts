@@ -10,6 +10,11 @@ export const site = {
   email: "hello@lejiona.co.ke",
   address: "Westlands, Nairobi, Kenya",
   hours: "Mon–Sat, 8:00–18:00 EAT",
+  /** Placeholder marketing numbers — replace with real figures. */
+  stats: {
+    travellersHosted: 2500,
+    yearsOperating: 12,
+  },
   social: {
     instagram: "https://instagram.com/",
     facebook: "https://facebook.com/",
