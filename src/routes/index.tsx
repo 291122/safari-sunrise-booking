@@ -22,6 +22,7 @@ const description =
   "Book Maasai Mara safaris, Diani beach stays, Mount Kenya treks, airport transfers and private guides with a Nairobi-based local team. Prices in KES, USD or EUR.";
 
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title },
@@ -201,8 +202,8 @@ function Landscapes() {
 }
 
 function MapSection() {
-  const [activeId, setActiveId] = useState(destinations[0].id);
-  const active = destinations.find((d) => d.id === activeId) ?? destinations[0];
+  const [activeId, setActiveId] = useState(destinations[0]!.id);
+  const active = destinations.find((d) => d.id === activeId) ?? destinations[0]!;
   const count = products.filter((p) => p.destinationId === active.id).length;
   return (
     <section className="container-page py-24">

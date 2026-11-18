@@ -4,13 +4,13 @@ export type SortKey = "recommended" | "price-asc" | "price-desc" | "rating" | "d
 export type DurationFilter = "any" | "short" | "multi" | "long";
 
 export interface ProductFilters {
-  q?: string;
-  category?: Category;
-  destination?: string;
+  q?: string | undefined;
+  category?: Category | undefined;
+  destination?: string | undefined;
   /** Maximum price in KES. */
-  maxPrice?: number;
-  duration?: DurationFilter;
-  sort?: SortKey;
+  maxPrice?: number | undefined;
+  duration?: DurationFilter | undefined;
+  sort?: SortKey | undefined;
 }
 
 export const sortLabels: Record<SortKey, string> = {
