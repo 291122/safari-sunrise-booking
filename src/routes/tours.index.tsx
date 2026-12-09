@@ -16,8 +16,11 @@ import {
 } from "@/lib/filter-products";
 import { useCurrency } from "@/lib/currency-context";
 import { cn } from "@/lib/utils";
+import { parseTravelSearch, type TravelSearch } from "@/lib/travel-search";
+import { Button } from "@/components/ui/button";
 
-export interface ToursSearch {
+export interface ToursSearch extends TravelSearch {
+  minRating?: number | undefined;
   q?: string | undefined;
   category?: Category | undefined;
   destination?: string | undefined;
@@ -32,6 +35,8 @@ export const Route = createFileRoute("/tours/")({
   validateSearch: (raw: Record<string, unknown>): ToursSearch => {
     const s = raw as { [K in keyof ToursSearch]?: unknown };
     return {
+    ...parseTravelSearch(raw),
+    minRating: typeof raw["minRating"] === "number" && [4, 4.5].includes(raw["minRating"]) ? raw["minRating"] : undefined,
     q: typeof s.q === "string" && s.q.trim() ? s.q : undefined,
     category: categoryOrder.includes(s.category as Category) ? (s.category as Category) : undefined,
     destination: typeof s.destination === "string" && getDestination(s.destination) ? s.destination : undefined,
@@ -77,7 +82,7 @@ function ToursPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q]);
 
-  const activeCount = [search.destination, search.maxPrice, search.duration].filter(Boolean).length;
+  const activeCount = [search.destination, search.maxPrice, search.duration, search.minRating, search.date, search.guests].filter(Boolean).length;
   const dest = search.destination ? getDestination(search.destination) : undefined;
   const heading = search.category ? categoryLabels[search.category] : dest ? `Experiences in ${dest.name}` : "Explore Kenya";
 
@@ -89,7 +94,7 @@ function ToursPage() {
         </p>
         <h1 className="mt-3 text-4xl font-light md:text-6xl">{heading}</h1>
         <p className="mt-3 max-w-2xl text-muted-foreground">
-          Every price is per person, per night, per vehicle or per day — shown on each card. Switch currency at the top of the page.
+          Safaris, coast stays and mountain adventures, with local guides and clear prices.
         </p>
 
         <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Filter by type">
@@ -119,9 +124,9 @@ function ToursPage() {
             <div className="flex gap-3">
               <Sheet>
                 <SheetTrigger asChild>
-                  <button type="button" className="field inline-flex w-auto items-center gap-2 lg:hidden">
+                  <Button variant="outline" type="button" className="field inline-flex w-auto items-center gap-2 lg:hidden">
                     <SlidersHorizontal className="h-4 w-4" /> Filters{activeCount > 0 && ` (${activeCount})`}
-                  </button>
+                  </Button>
                 </SheetTrigger>
                 <SheetContent side="left" className="overflow-y-auto">
                   <SheetTitle className="font-display text-2xl">Filters</SheetTitle>
@@ -150,7 +155,7 @@ function ToursPage() {
           {results.length > 0 ? (
             <div className="mt-4 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
               {results.map((p, i) => (
-                <ProductCard key={p.slug} product={p} priority={i < 3} />
+                <ProductCard key={p.slug} product={p} priority={i < 3} travel={{ date: search.date, guests: search.guests }} />
               ))}
             </div>
           ) : (
@@ -171,7 +176,8 @@ function ToursPage() {
 
 function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button
+    <Button
+      variant="outline"
       type="button"
       aria-pressed={active}
       onClick={onClick}
@@ -181,7 +187,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
       )}
     >
       {children}
-    </button>
+    </Button>
   );
 }
 
@@ -204,6 +210,25 @@ function Filters({ search, update }: { search: ToursSearch; update: (p: Partial<
           {destinations.map((d) => (
             <option key={d.id} value={d.id}>{d.name}</option>
           ))}
+        </select>
+      </fieldset>
+
+      <fieldset className="space-y-4">
+        <legend className="eyebrow mb-3 text-muted-foreground">Travel details</legend>
+        <label className="block text-sm">Travel date
+          <input type="date" className="field mt-2" value={search.date ?? ""} onChange={(e) => update({ date: e.target.value || undefined })} />
+        </label>
+        <label className="block text-sm">Guests
+          <input type="number" min={1} max={50} className="field mt-2" value={search.guests ?? ""} placeholder="Any group size" onChange={(e) => update({ guests: Number.isFinite(e.target.valueAsNumber) ? e.target.valueAsNumber : undefined })} />
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend className="eyebrow mb-3 text-muted-foreground">Guest rating</legend>
+        <select aria-label="Minimum rating" className="field" value={search.minRating ?? ""} onChange={(e) => update({ minRating: e.target.value ? Number(e.target.value) : undefined })}>
+          <option value="">All ratings</option>
+          <option value="4">4 stars &amp; up</option>
+          <option value="4.5">4.5 stars &amp; up</option>
         </select>
       </fieldset>
 

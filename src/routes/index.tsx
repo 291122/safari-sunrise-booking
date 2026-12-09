@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, BedDouble, Car, Compass, Mountain, Quote, Sun, UserRound, Waves } from "lucide-react";
+import { ArrowLeft, ArrowRight, BedDouble, Car, Compass, Mountain, Quote, Sun, UserRound, Waves } from "lucide-react";
 import { useState } from "react";
+import useEmblaCarousel from "embla-carousel-react";
+import { Button } from "@/components/ui/button";
 import { HeroMedia } from "@/components/site/HeroMedia";
 import { SearchBar } from "@/components/site/SearchBar";
 import { Counter } from "@/components/site/Counter";
@@ -90,16 +92,16 @@ function Hero() {
           transition: { duration: 0.9, delay, ease: [0.22, 1, 0.36, 1] as const },
         };
   return (
-    <section className="relative isolate flex min-h-[92svh] items-end overflow-hidden pt-28 pb-16 text-on-media md:items-center md:pb-24">
+    <section className="relative isolate flex min-h-[84svh] items-end overflow-hidden pt-28 pb-16 text-on-media md:items-center md:pb-24">
       <HeroMedia poster={media.heroSavannah} video={media.savannahVideo} alt="Elephants walking beneath an acacia tree at sunrise in the Kenyan savannah" className="-z-20" />
       <div className="media-overlay absolute inset-0 -z-10" aria-hidden />
       <div className="container-page">
         <motion.p {...fade(0.1)} className="eyebrow text-gold">Karibu Kenya · Savannah · Coast · Summit</motion.p>
-        <motion.h1 {...fade(0.2)} className="mt-5 max-w-4xl text-5xl leading-[1.02] font-light text-balance md:text-7xl lg:text-8xl">
-          Wild plains, white sand <em className="font-normal text-gold">&amp;</em> snow on the equator.
+        <motion.h1 {...fade(0.2)} className="mt-5 max-w-4xl text-4xl leading-[1.08] font-light text-balance md:text-6xl lg:text-7xl">
+          Lejiona Tours <em className="font-normal text-gold">&amp;</em> Travels
         </motion.h1>
         <motion.p {...fade(0.35)} className="mt-6 max-w-xl text-lg text-on-media-muted md:text-xl">
-          Safaris, beach stays, treks and transfers — planned by a Nairobi team that knows every track.
+          Wild plains, white sand and snow on the equator. Safaris, stays and treks, planned in Kenya.
         </motion.p>
         <motion.div {...fade(0.5)} className="mt-10 max-w-4xl">
           <SearchBar />
@@ -202,12 +204,13 @@ function Landscapes() {
 }
 
 function MapSection() {
-  const [activeId, setActiveId] = useState(destinations[0]!.id);
-  const active = destinations.find((d) => d.id === activeId) ?? destinations[0]!;
+  const [activeId, setActiveId] = useState(destinations[0]?.id ?? "");
+  const active = destinations.find((d) => d.id === activeId) ?? destinations[0];
+  if (!active) return null;
   const count = products.filter((p) => p.destinationId === active.id).length;
   return (
     <section className="container-page py-24">
-      <SectionHeading eyebrow="Where we go" title="Tap a pin to explore Kenya" intro="Seven regions, from the Mara in the west to the Lamu archipelago in the far north-east." />
+      <SectionHeading eyebrow="Where we go" title="Seven destinations. Endless possibilities." intro="Seven regions, from the Mara in the west to the Lamu archipelago in the far north-east." />
       <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
         <Reveal className="mx-auto w-full max-w-md">
           <KenyaMap pins={destinations} activeId={activeId} onSelect={setActiveId} label="Interactive map of Lejiona destinations in Kenya" />
@@ -262,6 +265,7 @@ function Categories() {
 }
 
 function Testimonials() {
+  const [carouselRef, carousel] = useEmblaCarousel({ loop: true, align: "start" });
   const reviews = products
     .flatMap((p) => p.reviews.map((r) => ({ ...r, product: p })))
     .filter((r) => r.rating === 5)
@@ -270,10 +274,17 @@ function Testimonials() {
     <section className="bg-forest py-24 text-forest-foreground">
       <div className="container-page">
         <p className="eyebrow text-gold">In their words</p>
-        <h2 className="mt-3 max-w-2xl text-3xl font-light md:text-5xl">Stories from the road</h2>
-        <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-3 flex items-end justify-between gap-4">
+          <h2 className="max-w-2xl text-3xl font-light md:text-5xl">Stories from the road</h2>
+          <div className="flex shrink-0 gap-2">
+            <Button variant="outline" size="icon" aria-label="Previous testimonials" title="Previous testimonials" onClick={() => carousel?.scrollPrev()} className="rounded-full border-forest-foreground/30 bg-transparent text-forest-foreground hover:bg-forest-foreground/10 hover:text-forest-foreground"><ArrowLeft /></Button>
+            <Button variant="outline" size="icon" aria-label="Next testimonials" title="Next testimonials" onClick={() => carousel?.scrollNext()} className="rounded-full border-forest-foreground/30 bg-transparent text-forest-foreground hover:bg-forest-foreground/10 hover:text-forest-foreground"><ArrowRight /></Button>
+          </div>
+        </div>
+        <div ref={carouselRef} className="mt-12 overflow-hidden" aria-label="Traveller testimonials" aria-roledescription="carousel">
+        <div className="-ml-6 flex">
           {reviews.map((r, i) => (
-            <Reveal key={r.name + r.date} delay={(i % 3) * 0.08}>
+            <div key={r.name + r.date} className="min-w-0 flex-[0_0_100%] pl-6 md:flex-[0_0_50%] lg:flex-[0_0_33.333%]" role="group" aria-label={`${i + 1} of ${reviews.length}`}>
               <figure className="flex h-full flex-col rounded-2xl border border-forest-foreground/15 bg-forest-foreground/5 p-7">
                 <Quote className="h-6 w-6 text-gold" aria-hidden />
                 <blockquote className="mt-4 flex-1 font-display text-lg leading-relaxed font-light">“{r.text}”</blockquote>
@@ -290,8 +301,9 @@ function Testimonials() {
                   </span>
                 </figcaption>
               </figure>
-            </Reveal>
+            </div>
           ))}
+        </div>
         </div>
       </div>
     </section>

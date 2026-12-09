@@ -1,6 +1,7 @@
 # Lejiona Tours And Travels — Roadmap
 
 ## Stage 1 — Public site (current)
+- [ ] Resume completion: verify public journeys, finish date/guest/rating search, carousel, and setup documentation
 - [ ] Design system (savannah + coast + mountains palette, serif/sans, dark mode)
 - [ ] Homepage: looping video hero, search bar, counters, map, testimonials, featured cards
 - [ ] Listings page with filters + sorting

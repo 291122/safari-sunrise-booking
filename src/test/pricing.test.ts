@@ -47,7 +47,10 @@ describe("listing filters", () => {
   });
   it("sorts by price low to high", () => {
     const r = filterProducts(products, { sort: "price-asc" });
-    expect(r[0]!.priceKES).toBeLessThanOrEqual(r[r.length - 1]!.priceKES);
+    const first = r[0];
+    const last = r.at(-1);
+    if (!first || !last) throw new Error("Expected sample products");
+    expect(first.priceKES).toBeLessThanOrEqual(last.priceKES);
   });
   it("drops products above the max price", () => {
     expect(filterProducts(products, { maxPrice: 10000 }).every((p) => p.priceKES <= 10000)).toBe(true);

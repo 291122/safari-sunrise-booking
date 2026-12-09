@@ -1,6 +1,8 @@
 import { ClientOnly, createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Check, Clock, MapPin, Users, X, ArrowRight } from "lucide-react";
 import { useState } from "react";
+import { parseISO } from "date-fns";
+import { parseTravelSearch, type TravelSearch } from "@/lib/travel-search";
 import { Calendar } from "@/components/ui/calendar";
 import { Gallery } from "@/components/tour/Gallery";
 import { BookingPanel, type BookingState } from "@/components/tour/BookingPanel";
@@ -16,6 +18,7 @@ import type { Product } from "@/data/types";
 import { site } from "@/config/site";
 
 export const Route = createFileRoute("/tours/$slug")({
+  validateSearch: parseTravelSearch,
   loader: ({ params }) => {
     const product = getProduct(params.slug);
     if (!product) throw notFound();
@@ -95,11 +98,17 @@ export const Route = createFileRoute("/tours/$slug")({
 
 function TourPage() {
   const { product } = Route.useLoaderData();
-  return <TourDetail key={product.slug} product={product} />;
+  const travel = Route.useSearch();
+  return <TourDetail key={`${product.slug}-${travel.date ?? ""}-${travel.guests ?? ""}`} product={product} travel={travel} />;
 }
 
-function TourDetail({ product }: { product: Product }) {
-  const [booking, setBooking] = useState<BookingState>({ guests: 2, units: product.priceUnit === "night" ? 2 : 1 });
+function TourDetail({ product, travel }: { product: Product; travel: TravelSearch }) {
+  const requestedDate = travel.date ? parseISO(travel.date) : undefined;
+  const [booking, setBooking] = useState<BookingState>({
+    date: requestedDate && isDepartureDay(requestedDate, new Date(), product.departureWeekdays) ? requestedDate : undefined,
+    guests: Math.min(travel.guests ?? 2, product.maxGuests),
+    units: product.priceUnit === "night" ? 2 : 1,
+  });
   const { format } = useCurrency();
   const destination = getDestination(product.destinationId);
   const related = products.filter((p) => p.slug !== product.slug && (p.destinationId === product.destinationId || p.category === product.category)).slice(0, 3);
@@ -187,7 +196,7 @@ function TourDetail({ product }: { product: Product }) {
 
             <Section id="availability" title="Availability">
               <p className="mb-4 text-muted-foreground">{departureLabel(product.departureWeekdays)}. Pick a date to add it to your request.</p>
-              <div className="inline-block rounded-2xl border bg-card p-2">
+              <div className="max-w-full overflow-x-auto rounded-2xl border bg-card p-2">
                 <ClientOnly fallback={<div className="h-[330px] w-[290px] animate-pulse rounded-xl bg-muted md:w-[560px]" />}>
                   <AvailabilityCalendar product={product} selected={booking.date} onSelect={(date) => setBooking({ ...booking, date })} />
                 </ClientOnly>
@@ -222,7 +231,7 @@ function TourDetail({ product }: { product: Product }) {
                 <span className="font-display text-5xl font-light">{product.rating.toFixed(1)}</span>
                 <div>
                   <Stars value={product.rating} />
-                  <p className="text-sm text-muted-foreground">{product.reviews.length} verified {product.reviews.length === 1 ? "review" : "reviews"}</p>
+                  <p className="text-sm text-muted-foreground">{product.reviews.length} sample {product.reviews.length === 1 ? "review" : "reviews"}</p>
                 </div>
               </div>
               <ul className="space-y-4">
@@ -292,7 +301,7 @@ function AvailabilityCalendar({ product, selected, onSelect }: { product: Produc
   return (
     <Calendar
       mode="single"
-      numberOfMonths={2}
+      numberOfMonths={1}
       selected={selected}
       onSelect={(d) => onSelect(d ?? undefined)}
       disabled={(d) => !isDepartureDay(d, today, product.departureWeekdays)}

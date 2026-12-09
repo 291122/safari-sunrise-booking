@@ -5,12 +5,14 @@ import { categoryLabels } from "@/data/products";
 import { Price } from "./Price";
 import { RatingBadge } from "./Rating";
 import { cn } from "@/lib/utils";
+import type { TravelSearch } from "@/lib/travel-search";
 
-export function ProductCard({ product, className, priority = false }: { product: Product; className?: string; priority?: boolean }) {
+export function ProductCard({ product, className, priority = false, travel = {} }: { product: Product; className?: string; priority?: boolean; travel?: TravelSearch }) {
   return (
     <Link
       to="/tours/$slug"
       params={{ slug: product.slug }}
+      search={travel}
       className={cn(
         "group flex flex-col overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-soft transition-all duration-500 hover:-translate-y-1 hover:shadow-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         className,

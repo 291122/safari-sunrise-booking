@@ -1,9 +1,13 @@
 import type { Category, Product } from "@/data/types";
+import { parseISO } from "date-fns";
+import { isDepartureDay } from "@/lib/pricing";
+import type { TravelSearch } from "@/lib/travel-search";
 
 export type SortKey = "recommended" | "price-asc" | "price-desc" | "rating" | "duration";
 export type DurationFilter = "any" | "short" | "multi" | "long";
 
-export interface ProductFilters {
+export interface ProductFilters extends TravelSearch {
+  minRating?: number | undefined;
   q?: string | undefined;
   category?: Category | undefined;
   destination?: string | undefined;
@@ -44,6 +48,9 @@ function matchesDuration(days: number, filter: DurationFilter) {
 export function filterProducts(list: Product[], f: ProductFilters) {
   const q = f.q?.trim().toLowerCase();
   const result = list.filter((p) => {
+    if (f.minRating != null && p.rating < f.minRating) return false;
+    if (f.guests != null && p.maxGuests < f.guests) return false;
+    if (f.date && !isDepartureDay(parseISO(f.date), new Date(), p.departureWeekdays)) return false;
     if (f.category && p.category !== f.category) return false;
     if (f.destination && p.destinationId !== f.destination) return false;
     if (f.maxPrice != null && p.priceKES > f.maxPrice) return false;

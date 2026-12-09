@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project architecture
+- Keep public catalog data in browser-safe modules and share travel-search validation between discovery and booking requests so URL selections stay consistent.
+- Use TanStack Start file routes and the existing global theme tokens; retain the public-only stage until accounts and payments are explicitly started.
