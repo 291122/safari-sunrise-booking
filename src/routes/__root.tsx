@@ -96,7 +96,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: site.name },
       { name: "description", content: site.description },
       { name: "author", content: site.name },
-      { name: "theme-color", content: "#b5532a" },
+      { name: "theme-color", content: "#13769b" },
       { property: "og:site_name", content: site.name },
       { property: "og:title", content: site.name },
       { property: "og:description", content: site.description },

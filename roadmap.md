@@ -1,5 +1,10 @@
 # Lejiona Tours And Travels — Roadmap
 
+## Current design request
+- [x] Try sky-blue and white website colors while retaining dark mode
+- [ ] Replace the top video with a longer sequence showing different animals — waiting for video generation approval or an uploaded video
+- [x] Verify the updated homepage on desktop and mobile
+
 ## Stage 1 — Public site (current)
 - [ ] Resume completion: verify public journeys, finish date/guest/rating search, carousel, and setup documentation
 - [ ] Design system (savannah + coast + mountains palette, serif/sans, dark mode)
