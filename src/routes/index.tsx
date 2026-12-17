@@ -1,11 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, BedDouble, Car, Compass, Mountain, Quote, Sun, UserRound, Waves } from "lucide-react";
 import { useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { Button } from "@/components/ui/button";
 import { HeroMedia } from "@/components/site/HeroMedia";
-import { SearchBar } from "@/components/site/SearchBar";
 import { Counter } from "@/components/site/Counter";
 import { ProductCard } from "@/components/site/ProductCard";
 import { Reveal } from "@/components/site/Reveal";
@@ -82,43 +81,14 @@ function HomePage() {
 }
 
 function Hero() {
-  const reduce = useReducedMotion();
-  const fade = (delay: number) =>
-    reduce
-      ? {}
-      : {
-          initial: { opacity: 0, y: 28 },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.9, delay, ease: [0.22, 1, 0.36, 1] as const },
-        };
   return (
-    <section className="relative isolate flex min-h-[84svh] items-end overflow-hidden pt-28 pb-16 text-on-media md:items-center md:pb-24">
-      <HeroMedia poster={media.heroPoster} video={media.heroVideo} alt="Hot air balloons over the Kenyan savannah with antelope grazing below" className="-z-20" />
-      <div className="media-overlay absolute inset-0 -z-10" aria-hidden />
-      <div className="container-page">
-        <motion.p {...fade(0.1)} className="eyebrow text-gold">Karibu Kenya · Savannah · Coast · Summit</motion.p>
-        <motion.h1 {...fade(0.2)} className="mt-5 max-w-4xl text-4xl leading-[1.08] font-light text-balance md:text-6xl lg:text-7xl">
-          Lejiona Tours <em className="font-normal text-gold">&amp;</em> Travels
-        </motion.h1>
-        <motion.p {...fade(0.35)} className="mt-6 max-w-xl text-lg text-on-media-muted md:text-xl">
-          Wild plains, white sand and snow on the equator. Safaris, stays and treks, planned in Kenya.
-        </motion.p>
-        <motion.div {...fade(0.5)} className="mt-10 max-w-4xl">
-          <SearchBar />
-        </motion.div>
-        <motion.div {...fade(0.65)} className="mt-6 flex flex-wrap gap-2 text-sm">
-          {[
-            { label: "Maasai Mara", id: "maasai-mara" },
-            { label: "Diani Beach", id: "diani" },
-            { label: "Mount Kenya", id: "mount-kenya" },
-            { label: "Lamu", id: "lamu" },
-          ].map((d) => (
-            <Link key={d.id} to="/tours" search={{ destination: d.id }} className="glass-media rounded-full px-4 py-1.5 transition-colors hover:bg-on-media/20">
-              {d.label}
-            </Link>
-          ))}
-        </motion.div>
-      </div>
+    <section className="relative isolate min-h-[100svh] overflow-hidden">
+      <HeroMedia
+        poster={media.heroPoster}
+        video={media.heroVideo}
+        alt="Hot air balloons over the Kenyan savannah with antelope grazing below"
+        className="-z-20"
+      />
     </section>
   );
 }
