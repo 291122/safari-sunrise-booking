@@ -1,11 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, BedDouble, Car, Compass, Mountain, Quote, Sun, UserRound, Waves } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { Button } from "@/components/ui/button";
 import { HeroMedia } from "@/components/site/HeroMedia";
-import { Counter } from "@/components/site/Counter";
 import { ProductCard } from "@/components/site/ProductCard";
 import { Reveal } from "@/components/site/Reveal";
 import { SectionHeading } from "@/components/site/SectionHeading";
@@ -91,13 +90,77 @@ function Hero() {
         poster={media.heroPoster}
         video={media.heroVideo}
         alt="Hot air balloons over the Kenyan savannah with antelope grazing below"
-        className="-z-20 [&_video]:scale-[0.88]"
+        className="-z-20"
       />
     </section>
   );
 }
 
+function AnimatedStatNumber({
+  to,
+  decimals = 0,
+  suffix = "",
+  trigger,
+}: {
+  to: number;
+  decimals?: number;
+  suffix?: string;
+  trigger: number;
+}) {
+  const [value, setValue] = useState(0);
+
+  useEffect(() => {
+    if (trigger === 0) return;
+    let frameId = 0;
+    const duration = 1800;
+    const start = performance.now();
+
+    const tick = (now: number) => {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setValue(to * eased);
+      if (progress < 1) {
+        frameId = window.requestAnimationFrame(tick);
+      } else {
+        setValue(to);
+      }
+    };
+
+    setValue(0);
+    frameId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(frameId);
+  }, [to, trigger]);
+
+  return (
+    <span className="tabular-nums">
+      {value.toLocaleString("en-US", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+      })}
+      {suffix}
+    </span>
+  );
+}
+
 function Stats() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [playCount, setPlayCount] = useState(0);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setPlayCount((c) => c + 1);
+        }
+      },
+      { threshold: 0.25 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   const stats = [
     { value: site.stats.travellersHosted, suffix: "+", label: "Travellers hosted" },
     { value: products.length, label: "Hand-picked experiences" },
@@ -106,12 +169,17 @@ function Stats() {
   ];
 
   return (
-    <section aria-label="Lejiona in numbers" className="border-b bg-white text-slate-950">
+    <section ref={sectionRef} aria-label="Lejiona in numbers" className="border-b bg-white text-slate-950">
       <div className="container-page grid grid-cols-2 gap-8 py-12 md:grid-cols-4">
         {stats.map((s, i) => (
           <Reveal key={s.label} delay={i * 0.08} className="text-center md:text-left">
             <p className="font-display text-4xl font-light text-primary md:text-5xl">
-              <Counter to={s.value} decimals={s.decimals} suffix={s.suffix} />
+              <AnimatedStatNumber
+                to={s.value}
+                decimals={s.decimals}
+                suffix={s.suffix}
+                trigger={playCount}
+              />
             </p>
             <p className="mt-1 text-sm text-muted-foreground">{s.label}</p>
           </Reveal>
