@@ -82,7 +82,7 @@ function HomePage() {
 
 function Hero() {
   return (
-    <section className="relative isolate min-h-[100svh] overflow-hidden">
+    <section className="relative isolate min-h-[115svh] overflow-hidden">
       <HeroMedia
         poster={media.heroPoster}
         video={media.heroVideo}
@@ -185,7 +185,7 @@ function MapSection() {
       <div className="container-page">
       <SectionHeading eyebrow="Where we go" title="Seven destinations. Endless possibilities." intro="Seven regions, from the Mara in the west to the Lamu archipelago in the far north-east." />
       <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
-        <Reveal className="mx-auto w-full max-w-md">
+        <Reveal className="mx-auto w-full max-w-md [&_text]:!fill-white [&_text]:!stroke-white [&_button]:!text-white">
           <KenyaMap pins={destinations} activeId={activeId} onSelect={setActiveId} label="Interactive map of Lejiona destinations in Kenya" />
         </Reveal>
         <motion.div key={active.id} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5 }} className="overflow-hidden rounded-3xl border bg-card shadow-soft" aria-live="polite">
