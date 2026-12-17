@@ -92,7 +92,7 @@ function Hero() {
         poster={media.heroPoster}
         video={media.heroVideo}
         alt="Hot air balloons over the Kenyan savannah with antelope grazing below"
-        className="-z-20 [&_video]:scale-[0.88]"
+        className="-z-20"
       />
     </section>
   );
