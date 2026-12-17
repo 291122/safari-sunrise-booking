@@ -101,7 +101,7 @@ function Stats() {
     { value: avgRating, decimals: 1, suffix: "/5", label: "Average guest rating" },
   ];
   return (
-    <section aria-label="Lejiona in numbers" className="border-b bg-card">
+    <section aria-label="Lejiona in numbers" className="border-b bg-white text-slate-950">
       <div className="container-page grid grid-cols-2 gap-8 py-12 md:grid-cols-4">
         {stats.map((s, i) => (
           <Reveal key={s.label} delay={i * 0.08} className="text-center md:text-left">
@@ -119,7 +119,8 @@ function Stats() {
 function Featured() {
   const featured = products.filter((p) => p.featured);
   return (
-    <section className="container-page py-24">
+    <section className="bg-sky-50 py-24 text-slate-950">
+      <div className="container-page">
       <SectionHeading
         eyebrow="Guest favourites"
         title={<>Trips our guests <em className="text-primary">can't stop</em> talking about</>}
@@ -136,6 +137,7 @@ function Featured() {
           </Reveal>
         ))}
       </div>
+      </div>
     </section>
   );
 }
@@ -147,7 +149,7 @@ function Landscapes() {
     { title: "Mountains", icon: Mountain, text: "Glaciers and giant groundsels on Mount Kenya.", image: media.mountainKenya, destination: "mount-kenya", tone: "text-forest" },
   ];
   return (
-    <section className="bg-secondary/50 py-24">
+    <section className="bg-white py-24 text-slate-950">
       <div className="container-page">
         <SectionHeading eyebrow="Three Kenyas in one trip" title="From the plains to the reef to the peaks" align="center" intro="Most guests combine two or three. We handle the flights, drives and timing in between." />
         <div className="grid gap-6 md:grid-cols-3">
@@ -179,7 +181,8 @@ function MapSection() {
   if (!active) return null;
   const count = products.filter((p) => p.destinationId === active.id).length;
   return (
-    <section className="container-page py-24">
+    <section className="bg-sky-50 py-24 text-slate-950">
+      <div className="container-page">
       <SectionHeading eyebrow="Where we go" title="Seven destinations. Endless possibilities." intro="Seven regions, from the Mara in the west to the Lamu archipelago in the far north-east." />
       <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
         <Reveal className="mx-auto w-full max-w-md">
@@ -205,13 +208,15 @@ function MapSection() {
           </div>
         </motion.div>
       </div>
+      </div>
     </section>
   );
 }
 
 function Categories() {
   return (
-    <section className="container-page pb-24">
+    <section className="bg-white pb-24 pt-12 text-slate-950">
+      <div className="container-page">
       <SectionHeading eyebrow="Everything in one place" title="Build your whole trip with us" />
       <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
         {categoryOrder.map((c, i) => {
@@ -230,6 +235,7 @@ function Categories() {
           );
         })}
       </div>
+      </div>
     </section>
   );
 }
@@ -241,24 +247,24 @@ function Testimonials() {
     .filter((r) => r.rating === 5)
     .slice(0, 6);
   return (
-    <section className="bg-forest py-24 text-forest-foreground">
+    <section className="bg-sky-300 py-24 text-slate-950">
       <div className="container-page">
-        <p className="eyebrow text-gold">In their words</p>
+        <p className="eyebrow text-slate-950">In their words</p>
         <div className="mt-3 flex items-end justify-between gap-4">
           <h2 className="max-w-2xl text-3xl font-light md:text-5xl">Stories from the road</h2>
           <div className="flex shrink-0 gap-2">
-            <Button variant="outline" size="icon" aria-label="Previous testimonials" title="Previous testimonials" onClick={() => carousel?.scrollPrev()} className="rounded-full border-forest-foreground/30 bg-transparent text-forest-foreground hover:bg-forest-foreground/10 hover:text-forest-foreground"><ArrowLeft /></Button>
-            <Button variant="outline" size="icon" aria-label="Next testimonials" title="Next testimonials" onClick={() => carousel?.scrollNext()} className="rounded-full border-forest-foreground/30 bg-transparent text-forest-foreground hover:bg-forest-foreground/10 hover:text-forest-foreground"><ArrowRight /></Button>
+            <Button variant="outline" size="icon" aria-label="Previous testimonials" title="Previous testimonials" onClick={() => carousel?.scrollPrev()} className="rounded-full border-slate-950/40 bg-transparent text-slate-950 hover:bg-slate-950/10 hover:text-slate-950"><ArrowLeft /></Button>
+            <Button variant="outline" size="icon" aria-label="Next testimonials" title="Next testimonials" onClick={() => carousel?.scrollNext()} className="rounded-full border-slate-950/40 bg-transparent text-slate-950 hover:bg-slate-950/10 hover:text-slate-950"><ArrowRight /></Button>
           </div>
         </div>
         <div ref={carouselRef} className="mt-12 overflow-hidden" aria-label="Traveller testimonials" aria-roledescription="carousel">
         <div className="-ml-6 flex">
           {reviews.map((r, i) => (
             <div key={r.name + r.date} className="min-w-0 flex-[0_0_100%] pl-6 md:flex-[0_0_50%] lg:flex-[0_0_33.333%]" role="group" aria-label={`${i + 1} of ${reviews.length}`}>
-              <figure className="flex h-full flex-col rounded-2xl border border-forest-foreground/15 bg-forest-foreground/5 p-7">
+              <figure className="flex h-full flex-col rounded-2xl border border-slate-950/15 bg-white/75 p-7 text-slate-950">
                 <Quote className="h-6 w-6 text-gold" aria-hidden />
                 <blockquote className="mt-4 flex-1 font-display text-lg leading-relaxed font-light">“{r.text}”</blockquote>
-                <figcaption className="mt-6 flex items-center justify-between gap-3 border-t border-forest-foreground/15 pt-4 text-sm">
+                <figcaption className="mt-6 flex items-center justify-between gap-3 border-t border-slate-950/15 pt-4 text-sm">
                   <span>
                     <span className="block font-semibold">{r.name}</span>
                     <span className="opacity-75">{r.country}</span>
@@ -282,7 +288,8 @@ function Testimonials() {
 
 function PlanCta() {
   return (
-    <section className="container-page pt-24">
+    <section className="bg-sky-50 px-4 py-24 text-slate-950">
+      <div className="container-page">
       <div className="relative isolate overflow-hidden rounded-3xl px-6 py-20 text-center text-on-media md:px-16">
         <HeroMedia poster={media.coastDiani} video={media.coastVideo} alt="" className="-z-20" />
         <div className="absolute inset-0 -z-10 bg-ocean/60" aria-hidden />
@@ -300,6 +307,7 @@ function PlanCta() {
             Send an enquiry <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
+      </div>
       </div>
     </section>
   );
