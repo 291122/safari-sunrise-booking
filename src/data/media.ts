@@ -11,5 +11,7 @@ export const media = {
   coastDiani,
   mountainKenya,
   savannahVideo: { mp4: savannahMp4.url, webm: savannahWebm.url },
+  heroPoster: "/videos/hero-poster.jpg",
+  heroVideo: { mp4: "/videos/hero-video.mp4" },
   coastVideo: { mp4: coastMp4.url, webm: coastWebm.url },
 };

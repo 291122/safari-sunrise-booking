@@ -93,7 +93,7 @@ function Hero() {
         };
   return (
     <section className="relative isolate flex min-h-[84svh] items-end overflow-hidden pt-28 pb-16 text-on-media md:items-center md:pb-24">
-      <HeroMedia poster={media.heroSavannah} video={media.savannahVideo} alt="Elephants walking beneath an acacia tree at sunrise in the Kenyan savannah" className="-z-20" />
+      <HeroMedia poster={media.heroPoster} video={media.heroVideo} alt="Hot air balloons over the Kenyan savannah with antelope grazing below" className="-z-20" />
       <div className="media-overlay absolute inset-0 -z-10" aria-hidden />
       <div className="container-page">
         <motion.p {...fade(0.1)} className="eyebrow text-gold">Karibu Kenya · Savannah · Coast · Summit</motion.p>

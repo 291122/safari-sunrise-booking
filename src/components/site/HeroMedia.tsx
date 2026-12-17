@@ -13,7 +13,7 @@ export function HeroMedia({
   className,
 }: {
   poster: string;
-  video?: { mp4: string; webm: string };
+  video?: { mp4: string; webm?: string };
   alt: string;
   className?: string;
 }) {
@@ -52,7 +52,7 @@ export function HeroMedia({
           onPlaying={() => setReady(true)}
           aria-hidden
         >
-          <source src={video.webm} type="video/webm" />
+          {video.webm && <source src={video.webm} type="video/webm" />}
           <source src={video.mp4} type="video/mp4" />
         </video>
       )}
