@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, BedDouble, Car, Compass, Minus, Mountain, Plus, Quote, RotateCcw, Sun, UserRound, Waves } from "lucide-react";
-import { useState } from "react";
+import { ArrowLeft, ArrowRight, BedDouble, Car, Compass, Mountain, Quote, Sun, UserRound, Waves } from "lucide-react";
+import { useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { Button } from "@/components/ui/button";
 import { HeroMedia } from "@/components/site/HeroMedia";
@@ -222,7 +222,20 @@ function Landscapes() {
 
 function MapSection() {
   const [activeId, setActiveId] = useState(destinations[0]?.id ?? "");
-  const [zoom, setZoom] = useState(1);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (paused || destinations.length <= 1) return;
+    const timer = window.setInterval(() => {
+      setActiveId((current) => {
+        const idx = destinations.findIndex((d) => d.id === current);
+        const nextIdx = idx >= 0 ? (idx + 1) % destinations.length : 0;
+        return destinations[nextIdx].id;
+      });
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [paused]);
+
   const active = destinations.find((d) => d.id === activeId) ?? destinations[0];
 
   if (!active) return null;
@@ -230,7 +243,11 @@ function MapSection() {
   const count = products.filter((p) => p.destinationId === active.id).length;
 
   return (
-    <section className="bg-sky-50 py-24 text-slate-950">
+    <section
+      className="bg-sky-50 py-24 text-slate-950"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
       <div className="container-page">
         <SectionHeading
           eyebrow="Where we go"
@@ -239,56 +256,13 @@ function MapSection() {
         />
 
         <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
-          <Reveal className="relative mx-auto w-full max-w-md overflow-hidden rounded-3xl [&_text]:!fill-slate-950 [&_text]:!stroke-white [&_text]:![stroke-width:3.5px] [&_text]:![paint-order:stroke] [&_text]:!opacity-100 [&_tspan]:!fill-slate-950">
-            <div
-              className="absolute top-3 right-3 z-10 flex flex-col gap-1.5 rounded-2xl border border-slate-950/15 bg-white/90 p-1.5 shadow-soft backdrop-blur-md"
-              role="group"
-              aria-label="Map zoom controls"
-            >
-              <button
-                type="button"
-                onClick={() => setZoom((z) => Math.min(2.2, Number((z + 0.3).toFixed(2))))}
-                disabled={zoom >= 2.2}
-                aria-label="Zoom in map"
-                title="Zoom in"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-xl text-slate-950 transition-colors hover:bg-slate-950/10 disabled:opacity-35"
-              >
-                <Plus className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setZoom((z) => Math.max(1, Number((z - 0.3).toFixed(2))))}
-                disabled={zoom <= 1}
-                aria-label="Zoom out map"
-                title="Zoom out"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-xl text-slate-950 transition-colors hover:bg-slate-950/10 disabled:opacity-35"
-              >
-                <Minus className="h-4 w-4" />
-              </button>
-              {zoom > 1 && (
-                <button
-                  type="button"
-                  onClick={() => setZoom(1)}
-                  aria-label="Reset map zoom"
-                  title="Reset zoom"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-xl text-slate-950 transition-colors hover:bg-slate-950/10"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                </button>
-              )}
-            </div>
-
-            <div
-              className="origin-center transition-transform duration-300"
-              style={{ transform: `scale(${zoom})` }}
-            >
-              <KenyaMap
-                pins={destinations}
-                activeId={activeId}
-                onSelect={setActiveId}
-                label="Interactive map of Lejiona destinations in Kenya"
-              />
-            </div>
+          <Reveal className="mx-auto w-full max-w-md [&_text]:!fill-slate-950 [&_text]:!stroke-white [&_text]:![stroke-width:3.5px] [&_text]:![paint-order:stroke] [&_text]:!opacity-100 [&_tspan]:!fill-slate-950">
+            <KenyaMap
+              pins={destinations}
+              activeId={activeId}
+              onSelect={setActiveId}
+              label="Interactive map of Lejiona destinations in Kenya"
+            />
           </Reveal>
 
           <motion.div
@@ -296,7 +270,7 @@ function MapSection() {
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5 }}
-            className="overflow-hidden rounded-3xl border border-slate-200 bg-white text-slate-950 shadow-soft"
+            className="overflow-hidden rounded-3xl border bg-card text-white shadow-soft"
             aria-live="polite"
           >
             <img
@@ -306,10 +280,10 @@ function MapSection() {
               className="aspect-[16/9] w-full object-cover"
             />
 
-            <div className="p-7">
+            <div className="p-7 text-white">
               <p className={`eyebrow ${regionText[active.region]}`}>{active.region}</p>
-              <h3 className="mt-2 text-3xl font-medium text-slate-950">{active.name}</h3>
-              <p className="mt-3 text-slate-700">{active.blurb}</p>
+              <h3 className="mt-2 text-3xl font-medium text-white">{active.name}</h3>
+              <p className="mt-3 text-white/80">{active.blurb}</p>
 
               <div className="mt-6 flex flex-wrap gap-2">
                 {destinations.map((d) => (
@@ -320,8 +294,8 @@ function MapSection() {
                     aria-pressed={d.id === activeId}
                     className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
                       d.id === activeId
-                        ? "border-primary bg-primary text-white"
-                        : "border-slate-300 bg-white text-slate-950 hover:bg-slate-100"
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-white/25 text-white hover:bg-white/10"
                     }`}
                   >
                     {d.name}
@@ -366,13 +340,13 @@ function Categories() {
                 <Link
                   to="/tours"
                   search={{ category: c }}
-                  className="group flex h-full flex-col gap-4 rounded-2xl border bg-card p-6 transition-all hover:-translate-y-1 hover:border-primary hover:shadow-soft"
+                  className="group flex h-full flex-col gap-4 rounded-2xl border bg-card p-6 text-white transition-all hover:-translate-y-1 hover:border-primary hover:shadow-soft"
                 >
-                  <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-accent text-accent-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                  <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-accent text-white transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
                     <Icon className="h-5 w-5" aria-hidden />
                   </span>
-                  <span className="font-display text-lg leading-tight">{categoryLabels[c]}</span>
-                  <span className="mt-auto text-xs text-muted-foreground">
+                  <span className="font-display text-lg leading-tight text-white">{categoryLabels[c]}</span>
+                  <span className="mt-auto text-xs text-white/75">
                     {n} option{n === 1 ? "" : "s"}
                   </span>
                 </Link>
